@@ -6,6 +6,7 @@ description: claude-kit に新しいプラグイン（Mod またはスキルの�
 # プラグインを足す
 
 - `plugin.json` に `version` を書かない（commit ごとに新しい版として扱わせる。validate の警告は無視）
+- `create-cowork-plugin` スキルは `version` を `0.1.0` から始めるよう案内するが、このリポジトリでは上の決まりを優先する
 - `plugin.json` と `.claude-plugin/marketplace.json` の `name`・`description` を揃える
 - README.md の一覧表に `[<name>](plugins/<name>/)` の形で1行足す
 - プラグインの README は git-band のものを見本にする
