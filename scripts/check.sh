@@ -2,7 +2,7 @@
 # マーケットプレイスと全プラグインをまとめて確認する。
 #   1. plugins/ のフォルダ・marketplace.json・README の一覧表が食い違っていないか
 #   2. claude plugin validate（マーケットプレイスと各プラグイン）
-#   3. tests/ があるプラグインは claude plugin test
+#   3. tests/ があるプラグインのテスト（*.test.ts(x) は claude plugin test、test_*.py は uv run）
 # 使い方: scripts/check.sh            全部
 #         scripts/check.sh git-band   指定したプラグインだけ（1 はいつも全体を見る）
 
@@ -44,9 +44,13 @@ claude plugin validate . >/dev/null || fail "marketplace.json の validate に�
 for t in $targets; do
   echo "== $t"
   claude plugin validate "plugins/$t" >/dev/null || fail "$t: validate に失敗（claude plugin validate plugins/$t で詳細）"
-  if [ -d "plugins/$t/tests" ]; then
+  if compgen -G "plugins/$t/tests/*.test.ts*" >/dev/null; then
     claude plugin test "plugins/$t" >/dev/null 2>&1 || fail "$t: テストに失敗（claude plugin test plugins/$t で詳細）"
   fi
+  for py in "plugins/$t"/tests/test_*.py; do
+    [ -f "$py" ] || continue
+    uv run "$py" >/dev/null 2>&1 || fail "$t: テストに失敗（uv run $py で詳細。uv が要る）"
+  done
 done
 
 if [ "$failed" -eq 0 ]; then

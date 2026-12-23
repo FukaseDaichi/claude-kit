@@ -20,6 +20,7 @@ Below, `tts.py` stands for that full path.
 | Task | Command |
 |------|---------|
 | Scene-by-scene WAVs | `uv run tts.py script.txt -o audio/` |
+| Redo some scenes only | `uv run tts.py script.txt -o audio/ --only 2,intro` |
 | One line of speech | `uv run tts.py --text "こんにちは" -o hello.wav` |
 | Compare voices | `uv run tts.py --text "試聴用の文" --audition Zephyr,Leda,Autonoe,Sadachbia -o audition/` |
 | List ja-JP voices | `uv run tts.py --list-voices` |
@@ -30,7 +31,7 @@ Below, `tts.py` stands for that full path.
 Defaults: model `gemini-3.8-flash-tts`, voice `Zephyr` (bright female), style
 「明るく、はきはきとした、親しみやすいナレーション」. Output: WAV 24 kHz / 16-bit / mono.
 Batch runs also write `manifest.json` (file, voice, duration_sec, text) next to the WAVs;
-use `duration_sec` to time video scenes.
+use `duration_sec` to time video scenes. It is updated after every WAV.
 
 ## Scene script format
 
@@ -64,7 +65,10 @@ Run from the project folder (so `./.env` and relative `-o` paths resolve there).
 - Pauses and vocal cues go inline in angle brackets: `<short pause>`, `<laugh>`, `<sigh>`.
 - Hard-to-read kanji, product names, numbers: write the reading in kana or add spaces
   (e.g. 「ＡＰＩ」→「エーピーアイ」) when a first render mispronounces it.
-- Keep one scene to a few sentences; regenerate only the scenes whose text changed.
+- Keep one scene to a few sentences. Every call is billed, so after editing the text redo only the
+  changed scenes with `--only` (scene numbers or names) and the same `-o`, `--voice` and `--style`;
+  the other entries in `manifest.json` are kept. Adding, removing or renaming scenes changes the
+  file names, so rerun the whole script then.
 
 ## Common mistakes
 
@@ -74,4 +78,4 @@ Run from the project folder (so `./.env` and relative `-o` paths resolve there).
 | Expecting raw PCM and wrapping it in a WAV header | 3.8 returns a complete WAV already; the script writes bytes as-is. |
 | Prefixing the text with 「明るく読んで：」 | It gets spoken. Use `--style`. |
 | Garbled Japanese in console output | Script forces UTF-8 stdout; if you call the API yourself, set `PYTHONUTF8=1`. |
-| HTTP 429 / 5xx on long batches | Script retries 3× with backoff; if it still fails, rerun — finished files are overwritten safely. |
+| HTTP 429 / 5xx or a timeout on long batches | Script tries 3× with backoff. If it still fails, finished WAVs and their `manifest.json` entries are kept; add the `--only` it prints to make just the rest. |
