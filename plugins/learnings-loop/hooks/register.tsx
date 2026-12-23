@@ -359,7 +359,7 @@ async function noteWritten($: EngineInterface, written: readonly AppendedRecord[
     if (text !== undefined) await refreshNotice($, text)
   }
   const parts = [added > 0 ? `${added}件を追記` : '', counted > 0 ? `${counted}件を再観測として数えた` : ''].filter(p => p !== '')
-  $.ui.toast(`📚 ${fromPending ? '保留していた' : ''}LEARNINGS.md に${parts.join('・')}（u で取り消し）`)
+  $.ui.toast(`📚 ${fromPending ? '保留していた' : ''}LEARNINGS.md に${parts.join('・')}（取り消しは /learnings undo）`)
   for (const r of written) $.ui.log(`${r.previousLine === undefined ? 'appended' : 'reobserved'} [${r.section}] ${r.text}`, { to: 'debug' })
 }
 

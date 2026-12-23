@@ -274,6 +274,8 @@ test('an edit turn triggers a fork, a judge and one appended line', async ($, on
   expect(text).toContain('- 2026-10-22: zsh では PIPESTATUS でなく pipestatus を使う')
   expect(text).not.toContain('たぶんこうすると速い')
   expect(text).toContain('- 原則1')
+  // 通知で案内する取り消し方は、実際にあるコマンドだけ
+  expect(w.toasts).toContain('📚 LEARNINGS.md に1件を追記（取り消しは /learnings undo）')
 
   const status = await $.command.run({ command: 'learnings', args: '', origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 80 } })
   expect(status.text).toContain('生の観察 2 件')
